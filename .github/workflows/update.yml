@@ -1,4 +1,4 @@
-name: Update IPTV Playlist
+name: Update IPTV Playlist & EPG
 
 on:
   schedule:
@@ -14,10 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch and Merge Playlists
+      - name: Fetch and Merge Playlists & EPG
         run: |
           python3 -c '
-          import urllib.request, re
+          import urllib.request, re, gzip, xml.etree.ElementTree as ET
 
           sources = {
               # دول بلاد الشام والعراق
@@ -56,6 +56,7 @@ jobs:
 
           output = ["#EXTM3U"]
           seen_urls = set()
+          my_tvg_ids = set()
 
           for country, url in sources.items():
               try:
@@ -67,6 +68,9 @@ jobs:
                       if not line or line.startswith("#EXTM3U"):
                           continue
                       if line.startswith("#EXTINF"):
+                          tvg_match = re.search(r"tvg-id=\"([^\"]+)\"", line)
+                          if tvg_match:
+                              my_tvg_ids.add(tvg_match.group(1).lower())
                           if "group-title=" in line:
                               line = re.sub(r"group-title=\"[^\"]*\"", f"group-title=\"{country}\"", line)
                           else:
@@ -83,11 +87,41 @@ jobs:
 
           with open("playlist.m3u", "w", encoding="utf-8") as f:
               f.write("\n".join(output))
+
+          # تجميع وتصفية EPG للقنوات الموجودة في القائمة فقط
+          epg_sources = [
+              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/elcinema.com/elcinema.com.guide.xml",
+              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/digiturk.com.tr/digiturk.com.tr.guide.xml",
+              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/tvguide.com/tvguide.com.guide.xml"
+          ]
+
+          tv_root = ET.Element("tv")
+          added_channels = set()
+
+          for epg_url in epg_sources:
+              try:
+                  req = urllib.request.Request(epg_url, headers={"User-Agent": "Mozilla/5.0"})
+                  xml_data = urllib.request.urlopen(req, timeout=30).read()
+                  root = ET.fromstring(xml_data)
+                  for ch in root.findall("channel"):
+                      ch_id = ch.get("id", "").lower()
+                      if ch_id in my_tvg_ids and ch_id not in added_channels:
+                          added_channels.add(ch_id)
+                          tv_root.append(ch)
+                  for prog in root.findall("programme"):
+                      ch_id = prog.get("channel", "").lower()
+                      if ch_id in my_tvg_ids:
+                          tv_root.append(prog)
+              except Exception as e:
+                  print(f"Error fetching EPG {epg_url}: {e}")
+
+          with gzip.open("epg.xml.gz", "wb") as f:
+              f.write(b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + ET.tostring(tv_root, encoding="utf-8"))
           '
 
       - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add playlist.m3u
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update playlist" && git push)
+          git add playlist.m3u epg.xml.gz
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update playlist and EPG" && git push)
