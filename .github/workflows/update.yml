@@ -47,11 +47,13 @@ jobs:
               "Somalia - الصومال": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/so.m3u",
               "Djibouti - جيبوتي": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dj.m3u",
               "Comoros - جزر القمر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/km.m3u",
-
+              # الرياضة والمباريات (تظهر في آخر القائمة)
+              "Sports - رياضة ومباريات": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/sports.m3u"
               # تركيا وأمريكا وبريطانيا
               "Turkey - تركيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tr.m3u",
               "USA - أمريكا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/us.m3u",
               "UK - بريطانيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/uk.m3u"
+              
           }
 
           output = ["#EXTM3U"]
