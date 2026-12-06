@@ -1,70 +1,93 @@
-#EXTM3U
+name: Update IPTV Playlist
 
-#EXTINF:-1 group-title="الأخبار",الجزيرة
-https://live-hls-web-aje.getaj.net/AJE/04.m3u8
+on:
+  schedule:
+    - cron: '0 */6 * * *' # تحديث تلقائي كل 6 ساعات
+  workflow_dispatch: # يسمح بالتشغيل اليدوي متى شئت
 
-#EXTINF:-1 group-title="الأخبار",الجزيرة مباشر
-https://live-hls-web-ajm.getaj.net/AJM/index.m3u8
+permissions:
+  contents: write
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",العربية
-https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",العربية الحدث
-https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8
+      - name: Fetch and Merge Playlists
+        run: |
+          python3 -c '
+          import urllib.request, re
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",سكاي نيوز عربية
-https://weblive.skynewsarabia.com/hls/live/2002825/skynewsarabia/master.m3u8
+          sources = {
+              # دول بلاد الشام والعراق
+              "Jordan - الأردن": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/jo.m3u",
+              "Palestine - فلسطين": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ps.m3u",
+              "Syria - سوريا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/sy.m3u",
+              "Lebanon - لبنان": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/lb.m3u",
+              "Iraq - العراق": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/iq.m3u",
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",بي بي سي عربي
-https://vs-hls-push-ww-live.akamaized.net/x=3/i=urn:bbc:pips:service:bbc_arabic_tv/t=3840/v=pv14/b=5070016/main.m3u8
+              # دول الخليج العربي واليمن
+              "UAE - الإمارات": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ae.m3u",
+              "Saudi Arabia - السعودية": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/sa.m3u",
+              "Kuwait - الكويت": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/kw.m3u",
+              "Qatar - قطر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/qa.m3u",
+              "Bahrain - البحرين": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/bh.m3u",
+              "Oman - عمان": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/om.m3u",
+              "Yemen - اليمن": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ye.m3u",
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",فرانس 24 عربي
-https://static.france24.com/live/F24_AR_LO_HLS/live_tv.m3u8
+              # دول شمال وشرق أفريقيا العربية
+              "Egypt - مصر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/eg.m3u",
+              "Sudan - السودان": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/sd.m3u",
+              "Libya - ليبيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ly.m3u",
+              "Tunisia - تونس": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tn.m3u",
+              "Algeria - الجزائر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dz.m3u",
+              "Morocco - المغرب": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ma.m3u",
+              "Mauritania - موريتانيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/mr.m3u",
+              "Somalia - الصومال": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/so.m3u",
+              "Djibouti - جيبوتي": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dj.m3u",
+              "Comoros - جزر القمر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/km.m3u",
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",دويتشه فيله DW عربية
-https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8
+              # تركيا وأمريكا وبريطانيا
+              "Turkey - تركيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tr.m3u",
+              "USA - أمريكا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/us.m3u",
+              "UK - بريطانيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/uk.m3u"
+          }
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",TRT عربي
-https://tv-trtarabi.medya.trt.com.tr/master.m3u8
+          output = ["#EXTM3U"]
+          seen_urls = set()
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الأخبار",المملكة الأردنية
-https://almamlaka-live.ercdn.net/almamlaka/almamlaka.m3u8
+          for country, url in sources.items():
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  lines = urllib.request.urlopen(req, timeout=20).read().decode("utf-8").splitlines()
+                  current_info = None
+                  for line in lines:
+                      line = line.strip()
+                      if not line or line.startswith("#EXTM3U"):
+                          continue
+                      if line.startswith("#EXTINF"):
+                          if "group-title=" in line:
+                              line = re.sub(r"group-title=\"[^\"]*\"", f"group-title=\"{country}\"", line)
+                          else:
+                              line = line.replace("#EXTINF:-1", f"#EXTINF:-1 group-title=\"{country}\"", 1)
+                          current_info = line
+                      elif not line.startswith("#") and current_info:
+                          if line not in seen_urls:
+                              seen_urls.add(line)
+                              output.append(current_info)
+                              output.append(line)
+                          current_info = None
+              except Exception as e:
+                  print(f"Error fetching {country}: {e}")
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الإمارات والخليج",تلفزيون دبي
-https://dmisxthvll.cdn.mgmlcdn.com/dubaitvht/smil:dubaitv.stream.smil/playlist.m3u8
+          with open("playlist.m3u", "w", encoding="utf-8") as f:
+              f.write("\n".join(output))
+          '
 
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الإمارات والخليج",سما دبي
-https://dmisxthvll.cdn.mgmlcdn.com/samadubaiht/smil:samadubai.stream.smil/playlist.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الإمارات والخليج",تلفزيون الكويت 1
-https://media.ktv.com.kw/ktv1/live/playlist.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الإمارات والخليج",تلفزيون سلطنة عمان
-https://omantv.ercdn.net/live/omantv.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الشام",تلفزيون فلسطين
-https://stream.palestinetv.ps/live/pbc/playlist.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الشام",التلفزيون الأردني
-https://jortv.ercdn.net/jortv/jortv.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الشام",رؤيا الأردنية
-https://royatv-live.daioncdn.net/royatv/royatv.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الشام",تلفزيون سوريا
-https://svs.itworkscdn.net/syriatvlive/syriatv.smil/playlist.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="الشام",قناة الجديد اللبنانية
-https://live.aljadeed.tv/hls/aljadeed/index.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="مصر والمغرب العربي",القاهرة الإخبارية
-https://bcovlive-a.akamaihd.net/r2d2c4ca5bf57456fb1d16255c1a535c8/eu-west-1/6057955906001/playlist.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="مصر والمغرب العربي",الأولى المغربية
-https://cdnamd-hls-globecast.akamaized.net/live/ramdisk/al_aoula_inter/hls_snrt/index.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="إسلاميات",القرآن الكريم السعودية
-https://stream.masjidilharam.gov.sa/hls/quran.m3u8
-
-#EXTINF:-1 http-user-agent="Mozilla/5.0" group-title="إسلاميات",السنة النبوية السعودية
-https://stream.masjidilharam.gov.sa/hls/sunnah.m3u8
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add playlist.m3u
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update playlist" && git push)
