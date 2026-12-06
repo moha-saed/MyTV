@@ -36,21 +36,28 @@ jobs:
               "Oman - عمان": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/om.m3u",
               "Yemen - اليمن": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ye.m3u",
 
-              # دول شمال وشرق أفريقيا العربية
+              # دول شمال أفريقيا العربية
               "Egypt - مصر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/eg.m3u",
               "Sudan - السودان": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/sd.m3u",
               "Libya - ليبيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ly.m3u",
               "Tunisia - تونس": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tn.m3u",
               "Algeria - الجزائر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dz.m3u",
               "Morocco - المغرب": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ma.m3u",
+
               # تركيا وأمريكا وبريطانيا
               "Turkey - تركيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tr.m3u",
               "USA - أمريكا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/us.m3u",
               "UK - بريطانيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/uk.m3u",
 
+              # القنوات الأجنبية المترجمة للعربية (بدون دبلجة)
+              "Arabic Subtitled - قنوات مترجمة": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/languages/ara.m3u",
+
               # الرياضة والمباريات (تظهر في آخر القائمة)
               "Sports - رياضة ومباريات": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/sports.m3u"
           }
+
+          # كلمات يتم استبعادها في قسم القنوات المترجمة لتجنب القنوات المدبلجة
+          dubbed_keywords = ["dubbed", "مدبلج", "مدبلجة", "dub", "alwan", "ألوان", "حكايات", "بوليود", "bollywood", "zee aflam"]
 
           output = ["#EXTM3U"]
           seen_urls = set()
@@ -66,6 +73,13 @@ jobs:
                       if not line or line.startswith("#EXTM3U"):
                           continue
                       if line.startswith("#EXTINF"):
+                          # استبعاد القنوات المدبلجة من مجلد القنوات المترجمة
+                          if "Arabic Subtitled" in country:
+                              lower_line = line.lower()
+                              if any(kw in lower_line for kw in dubbed_keywords):
+                                  current_info = None
+                                  continue
+
                           tvg_match = re.search(r"tvg-id=\"([^\"]+)\"", line)
                           if tvg_match:
                               my_tvg_ids.add(tvg_match.group(1).lower())
