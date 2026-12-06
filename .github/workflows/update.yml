@@ -43,11 +43,6 @@ jobs:
               "Tunisia - تونس": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tn.m3u",
               "Algeria - الجزائر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dz.m3u",
               "Morocco - المغرب": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ma.m3u",
-              "Mauritania - موريتانيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/mr.m3u",
-              "Somalia - الصومال": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/so.m3u",
-              "Djibouti - جيبوتي": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/dj.m3u",
-              "Comoros - جزر القمر": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/km.m3u",
-
               # تركيا وأمريكا وبريطانيا
               "Turkey - تركيا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/tr.m3u",
               "USA - أمريكا": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/us.m3u",
