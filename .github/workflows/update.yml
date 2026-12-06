@@ -20,6 +20,9 @@ jobs:
           import urllib.request, re, gzip, xml.etree.ElementTree as ET
 
           sources = {
+              # المحطات الإخبارية (الجزيرة، العربية، الحدث، سكاي نيوز، إلخ)
+              "News - أخبار": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/news.m3u",
+
               # دول بلاد الشام والعراق
               "Jordan - الأردن": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/jo.m3u",
               "Palestine - فلسطين": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ps.m3u",
