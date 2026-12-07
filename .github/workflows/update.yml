@@ -23,6 +23,10 @@ jobs:
               # المحطات الإخبارية (الجزيرة، العربية، الحدث، سكاي نيوز، إلخ)
               "News - أخبار": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/news.m3u",
 
+              # الأفلام والمسلسلات المباشرة (عربية وتركية وأمريكية مترجمة بدون دبلجة)
+              "Movies - أفلام": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/movies.m3u",
+              "Series - مسلسلات": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/series.m3u",
+
               # دول بلاد الشام والعراق
               "Jordan - الأردن": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/jo.m3u",
               "Palestine - فلسطين": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/ps.m3u",
@@ -55,29 +59,35 @@ jobs:
               # القنوات الأجنبية المترجمة للعربية (بدون دبلجة)
               "Arabic Subtitled - قنوات مترجمة": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/languages/ara.m3u",
 
+              # باقات البث المجاني المستقرة للأفلام والمسلسلات (Plex / Pluto / Samsung)
+              "Plex Movies & TV": "https://i.mjh.nz/Plex/all.m3u8",
+              "Pluto TV Movies & Series": "https://i.mjh.nz/PlutoTV/us.m3u8",
+              "Samsung TV Plus": "https://i.mjh.nz/SamsungTVPlus/us.m3u8",
+
               # الرياضة والمباريات (تظهر في آخر القائمة)
               "Sports - رياضة ومباريات": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/categories/sports.m3u"
           }
 
-          # كلمات يتم استبعادها في قسم القنوات المترجمة لتجنب القنوات المدبلجة
+          # كلمات يتم استبعادها لتجنب القنوات المدبلجة
           dubbed_keywords = ["dubbed", "مدبلج", "مدبلجة", "dub", "alwan", "ألوان", "حكايات", "بوليود", "bollywood", "zee aflam"]
+          filtered_groups = ["Arabic Subtitled", "Movies - أفلام", "Series - مسلسلات"]
 
           output = ["#EXTM3U"]
           seen_urls = set()
           my_tvg_ids = set()
 
-          for country, url in sources.items():
+          for group_name, url in sources.items():
               try:
                   req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                  lines = urllib.request.urlopen(req, timeout=20).read().decode("utf-8").splitlines()
+                  lines = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore").splitlines()
                   current_info = None
                   for line in lines:
                       line = line.strip()
                       if not line or line.startswith("#EXTM3U"):
                           continue
                       if line.startswith("#EXTINF"):
-                          # استبعاد القنوات المدبلجة من مجلد القنوات المترجمة
-                          if "Arabic Subtitled" in country:
+                          # استبعاد القنوات المدبلجة من المجلدات المستهدفة
+                          if any(fg in group_name for fg in filtered_groups):
                               lower_line = line.lower()
                               if any(kw in lower_line for kw in dubbed_keywords):
                                   current_info = None
@@ -87,9 +97,9 @@ jobs:
                           if tvg_match:
                               my_tvg_ids.add(tvg_match.group(1).lower())
                           if "group-title=" in line:
-                              line = re.sub(r"group-title=\"[^\"]*\"", f"group-title=\"{country}\"", line)
+                              line = re.sub(r"group-title=\"[^\"]*\"", f"group-title=\"{group_name}\"", line)
                           else:
-                              line = line.replace("#EXTINF:-1", f"#EXTINF:-1 group-title=\"{country}\"", 1)
+                              line = line.replace("#EXTINF:-1", f"#EXTINF:-1 group-title=\"{group_name}\"", 1)
                           current_info = line
                       elif not line.startswith("#") and current_info:
                           if line not in seen_urls:
@@ -98,25 +108,28 @@ jobs:
                               output.append(line)
                           current_info = None
               except Exception as e:
-                  print(f"Error fetching {country}: {e}")
+                  print(f"Error fetching {group_name}: {e}")
 
           with open("playlist.m3u", "w", encoding="utf-8") as f:
               f.write("\n".join(output))
 
-          # تجميع وتصفية EPG للقنوات الموجودة في القائمة فقط
+          # تجميع وتصفية EPG للقنوات الموجودة في القائمة فقط (يشمل القنوات العربية + Plex + Pluto)
           epg_sources = [
-              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/elcinema.com/elcinema.com.guide.xml",
-              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/digiturk.com.tr/digiturk.com.tr.guide.xml",
-              "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/tvguide.com/tvguide.com.guide.xml"
+              ("xml", "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/elcinema.com/elcinema.com.guide.xml"),
+              ("xml", "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/digiturk.com.tr/digiturk.com.tr.guide.xml"),
+              ("xml", "https://cdn.jsdelivr.net/gh/iptv-org/epg@master/sites/tvguide.com/tvguide.com.guide.xml"),
+              ("gz", "https://i.mjh.nz/Plex/all.xml.gz"),
+              ("gz", "https://i.mjh.nz/PlutoTV/us.xml.gz")
           ]
 
           tv_root = ET.Element("tv")
           added_channels = set()
 
-          for epg_url in epg_sources:
+          for fmt, epg_url in epg_sources:
               try:
                   req = urllib.request.Request(epg_url, headers={"User-Agent": "Mozilla/5.0"})
-                  xml_data = urllib.request.urlopen(req, timeout=30).read()
+                  raw_data = urllib.request.urlopen(req, timeout=35).read()
+                  xml_data = gzip.decompress(raw_data) if fmt == "gz" else raw_data
                   root = ET.fromstring(xml_data)
                   for ch in root.findall("channel"):
                       ch_id = ch.get("id", "").lower()
